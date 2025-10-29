@@ -1,0 +1,187 @@
+--// SPEED HUB X UI SYSTEM ESTILO MODERNO COM BOTÃO FLUTUANTE
+local Library = {}
+local TweenService = game:GetService("TweenService")
+local Plr = game.Players.LocalPlayer
+local floatingName = "LegendHubFloatingButton"
+local WindowHidden = false
+
+function Library:CreateWindow(settings)
+    settings = settings or {}
+    local title = settings.Name or "Speed Hub X | Version: 3.6.5"
+
+    -- ScreenGui
+    local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+    ScreenGui.Name = "SpeedHubX_UI"
+
+    -- Janela principal
+    local MainFrame = Instance.new("Frame", ScreenGui)
+    MainFrame.Size = UDim2.new(0, 650, 0, 400)
+    MainFrame.Position = UDim2.new(0.5, -325, 0.5, -200)
+    MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    MainFrame.BackgroundTransparency = 0.7 -- fundo transparente real
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+
+    -- TopBar
+    local TopBar = Instance.new("Frame", MainFrame)
+    TopBar.Size = UDim2.new(1, 0, 0, 40)
+    TopBar.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+    TopBar.BorderSizePixel = 0
+
+    local Title = Instance.new("TextLabel", TopBar)
+    Title.Size = UDim2.new(1, -40, 1, 0)
+    Title.Position = UDim2.new(0, 10, 0, 0)
+    Title.BackgroundTransparency = 1
+    Title.Text = title
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 16
+    Title.TextColor3 = Color3.fromRGB(255, 50, 50)
+    Title.TextXAlignment = Enum.TextXAlignment.Left
+
+    local CloseButton = Instance.new("TextButton", TopBar)
+    CloseButton.Size = UDim2.new(0, 30, 0, 30)
+    CloseButton.Position = UDim2.new(1, -35, 0.1, 0)
+    CloseButton.Text = "X"
+    CloseButton.Font = Enum.Font.GothamBold
+    CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    CloseButton.TextSize = 18
+    CloseButton.BackgroundTransparency = 1
+    CloseButton.MouseButton1Click:Connect(function()
+        ScreenGui:Destroy()
+        local existing = Plr:FindFirstChild(floatingName)
+        if existing then existing:Destroy() end
+    end)
+
+    -- Menu lateral
+    local SideBar = Instance.new("Frame", MainFrame)
+    SideBar.Size = UDim2.new(0, 150, 1, -40)
+    SideBar.Position = UDim2.new(0, 0, 0, 40)
+    SideBar.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+    SideBar.BorderSizePixel = 0
+
+    local UIListLayout = Instance.new("UIListLayout", SideBar)
+    UIListLayout.Padding = UDim.new(0, 5)
+    UIListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+
+    -- Área principal
+    local PageFrame = Instance.new("Frame", MainFrame)
+    PageFrame.Size = UDim2.new(1, -150, 1, -40)
+    PageFrame.Position = UDim2.new(0, 150, 0, 40)
+    PageFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    PageFrame.BorderSizePixel = 0
+
+    function Library:CreateTab(tabName)
+        local TabButton = Instance.new("TextButton", SideBar)
+        TabButton.Size = UDim2.new(1, 0, 0, 30)
+        TabButton.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+        TabButton.Text = "   "..tabName -- espaço para o traço
+        TabButton.Font = Enum.Font.GothamBold
+        TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        TabButton.TextSize = 14
+        TabButton.BorderSizePixel = 0
+        TabButton.TextXAlignment = Enum.TextXAlignment.Left
+        TabButton.ClipsDescendants = true
+
+        local Indicator = Instance.new("Frame", TabButton)
+        Indicator.Size = UDim2.new(0, 4, 0.6, 0)
+        Indicator.Position = UDim2.new(0, 0, 0.2, 0)
+        Indicator.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+        Indicator.Visible = false
+
+        local TabPage = Instance.new("ScrollingFrame", PageFrame)
+        TabPage.Size = UDim2.new(1, 0, 1, 0)
+        TabPage.BackgroundTransparency = 1
+        TabPage.ScrollBarThickness = 4
+        TabPage.Visible = false
+
+        local Layout = Instance.new("UIListLayout", TabPage)
+        Layout.Padding = UDim.new(0, 8)
+        Layout.SortOrder = Enum.SortOrder.LayoutOrder
+
+        -- Auto scroll
+        TabPage.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y)
+        Layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+            TabPage.CanvasSize = UDim2.new(0, 0, 0, Layout.AbsoluteContentSize.Y)
+        end)
+
+        TabButton.MouseButton1Click:Connect(function()
+            for _, v in pairs(PageFrame:GetChildren()) do
+                if v:IsA("ScrollingFrame") then
+                    v.Visible = false
+                end
+            end
+            for _, btn in pairs(SideBar:GetChildren()) do
+                if btn:IsA("TextButton") then
+                    btn:FindFirstChildOfClass("Frame").Visible = false
+                end
+            end
+            TabPage.Visible = true
+            Indicator.Visible = true
+        end)
+
+        return TabPage
+    end
+
+    -- Botão flutuante estilo DarkHub
+    local function createFloatingButton()
+        local existing = Plr:FindFirstChild(floatingName)
+        if existing then existing:Destroy() end
+
+        local screenGui = Instance.new("ScreenGui")
+        screenGui.Name = floatingName
+        screenGui.ResetOnSpawn = false
+        screenGui.Parent = Plr:FindFirstChild("PlayerGui") or Plr:WaitForChild("PlayerGui")
+
+        local imageButton = Instance.new("ImageButton")
+        imageButton.Name = "FloatingButton"
+        imageButton.Size = UDim2.new(0, 50, 0, 50)
+        imageButton.Position = UDim2.new(1, -110, 0, 10)
+        imageButton.BackgroundTransparency = 1
+        imageButton.Image = "rbxassetid://127146707195866"
+        imageButton.Parent = screenGui
+
+        local uiStroke = Instance.new("UIStroke")
+        uiStroke.Parent = imageButton
+        uiStroke.Thickness = 4
+        uiStroke.Color = Color3.fromRGB(255, 50, 50)
+
+        local corner = Instance.new("UICorner")
+        corner.Parent = imageButton
+        corner.CornerRadius = UDim.new(0, 10)
+
+        imageButton.MouseButton1Click:Connect(function()
+            WindowHidden = not WindowHidden
+            MainFrame.Visible = not WindowHidden
+        end)
+
+        -- Dragging
+        local dragging, startPos, startImagePos = false, nil, nil
+        imageButton.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                dragging = true
+                startPos = input.Position
+                startImagePos = imageButton.Position
+                input.Changed:Connect(function()
+                    if input.UserInputState == Enum.UserInputState.End then dragging = false end
+                end)
+            end
+        end)
+        imageButton.InputChanged:Connect(function(input)
+            if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+                local delta = input.Position - startPos
+                imageButton.Position = UDim2.new(startImagePos.X.Scale, startImagePos.X.Offset + delta.X,
+                                                 startImagePos.Y.Scale, startImagePos.Y.Offset + delta.Y)
+            end
+        end)
+    end
+
+    createFloatingButton()
+    Plr.CharacterAdded:Connect(function() task.wait(0.5) createFloatingButton() end)
+
+    return Library, MainFrame
+end
+
+--== Exemplo de uso ==--
+local WindowLib, MainFrame = Library:CreateWindow({Name = "Legend Hub X"})
+local MainTab = WindowLib:CreateTab("Main")
